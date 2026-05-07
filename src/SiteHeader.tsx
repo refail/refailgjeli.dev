@@ -4,6 +4,7 @@ type SiteHeaderProps = {
   navigationItems: NavItem[];
   emailAddress: string;
   linkedinUrl: string;
+  isHeaderSolid: boolean;
   isMenuOpen: boolean;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
@@ -28,39 +29,69 @@ export function SiteHeader({
   navigationItems,
   emailAddress,
   linkedinUrl,
+  isHeaderSolid,
   isMenuOpen,
   onToggleMenu,
   onCloseMenu,
 }: SiteHeaderProps) {
   return (
-    <header className="site-header">
-      <a href="#top" className="brand-mark">
+    <header
+      className={`site-header ${isHeaderSolid ? "site-header--solid" : ""}`}
+    >
+      <a href="#top" className="brand-mark" onClick={onCloseMenu}>
         <span className="brand-mark__dot" aria-hidden="true" />
-        Refail Gjeli
+        <span className="brand-mark__name">Refail Gjeli</span>
       </a>
 
+      {/* Desktop nav */}
+      <div className="header-right">
+        <nav className="site-nav" aria-label="Primary">
+          {navigationItems.map((item) => (
+            <a key={item.href} href={item.href}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <a
+          href={linkedinUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="header-link header-link--solid"
+        >
+          LinkedIn
+        </a>
+      </div>
+
+      {/* Mobile toggle */}
       <button
         type="button"
         className="menu-toggle"
         aria-expanded={isMenuOpen}
-        aria-controls="site-menu"
         aria-label="Toggle navigation menu"
         onClick={onToggleMenu}
       >
         <MenuIcon />
       </button>
 
-      <div id="site-menu" className={`site-menu ${isMenuOpen ? "site-menu--open" : ""}`}>
-        <nav className="site-nav" aria-label="Primary">
-          {navigationItems.map((item) => (
-            <a key={item.href} href={item.href} onClick={onCloseMenu}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="header-actions">
-          <a href={`mailto:${emailAddress}`} className="header-link" onClick={onCloseMenu}>
+      {/* Mobile menu */}
+      {isMenuOpen ? (
+        <div
+          className="site-menu--mobile"
+          role="dialog"
+          aria-label="Navigation menu"
+        >
+          <nav className="site-nav" aria-label="Primary">
+            {navigationItems.map((item) => (
+              <a key={item.href} href={item.href} onClick={onCloseMenu}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <a
+            href={`mailto:${emailAddress}`}
+            className="header-link"
+            onClick={onCloseMenu}
+          >
             Email
           </a>
           <a
@@ -73,7 +104,7 @@ export function SiteHeader({
             LinkedIn
           </a>
         </div>
-      </div>
+      ) : null}
     </header>
   );
 }

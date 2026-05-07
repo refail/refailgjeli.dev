@@ -14,21 +14,18 @@ type PortfolioSectionsProps = {
   linkedinUrl: string;
 };
 
-type SectionHeadingProps = {
-  kicker: string;
-  title: string;
-  description?: string;
-  contact?: boolean;
-};
-
+/* ── Reusable section heading ── */
 function SectionHeading({
   kicker,
   title,
   description,
-  contact = false,
-}: SectionHeadingProps) {
+}: {
+  kicker: string;
+  title: string;
+  description?: string;
+}) {
   return (
-    <div className={`section-heading ${contact ? "section-heading--contact" : ""}`}>
+    <div className="section-heading">
       <p className="section-kicker">{kicker}</p>
       <h2>{title}</h2>
       {description ? <p>{description}</p> : null}
@@ -45,14 +42,14 @@ export function PortfolioSections({
   linkedinUrl,
 }: PortfolioSectionsProps) {
   return (
-    <>
-      <section className="scan-intro" aria-label="Portfolio sections intro">
-        <p>If you would rather scan than ask, the same story continues below.</p>
-      </section>
-
-      <section className="content-stack">
+    <section className="portfolio-sections">
+      <div className="sections-inner">
+        {/* ── About ── */}
         <section className="section-card section-card--about" id="about">
-          <SectionHeading kicker="About" title="Grounded in practical product work" />
+          <SectionHeading
+            kicker="About"
+            title="Grounded in practical product work"
+          />
 
           <div className="about-grid">
             <div className="about-copy">
@@ -81,6 +78,7 @@ export function PortfolioSections({
           </div>
         </section>
 
+        {/* ── Experience ── */}
         <section className="section-card" id="experience">
           <SectionHeading
             kicker="Experience"
@@ -89,7 +87,10 @@ export function PortfolioSections({
 
           <div className="timeline-grid">
             {experienceItems.map((item) => (
-              <article key={`${item.company}-${item.role}`} className="timeline-card">
+              <article
+                key={`${item.company}-${item.role}`}
+                className="timeline-card"
+              >
                 <p className="timeline-period">{item.period}</p>
                 <h3>{item.role}</h3>
                 <p className="timeline-company">{item.company}</p>
@@ -99,6 +100,7 @@ export function PortfolioSections({
           </div>
         </section>
 
+        {/* ── Projects ── */}
         <section className="section-card" id="projects">
           <SectionHeading
             kicker="Selected projects"
@@ -108,7 +110,7 @@ export function PortfolioSections({
           <div className="project-grid">
             {projectItems.map((item) => (
               <article key={item.name} className="project-card">
-                <div className="project-card__top">
+                <div>
                   <p className="project-label">Portfolio highlight</p>
                   <h3>{item.name}</h3>
                 </div>
@@ -126,6 +128,7 @@ export function PortfolioSections({
           </div>
         </section>
 
+        {/* ── Services ── */}
         <section className="section-card" id="services">
           <SectionHeading
             kicker="What I do"
@@ -142,24 +145,29 @@ export function PortfolioSections({
           </div>
         </section>
 
+        {/* ── Contact ── */}
         <section className="section-card section-card--contact" id="contact">
           <SectionHeading
             kicker="Contact"
-            title="Let’s talk about the next build"
-            description="If you’re shaping a product, improving an existing application, or need someone comfortable across frontend, backend, and delivery, reach out."
-            contact
+            title="Let's talk about the next build"
+            description="If you're shaping a product, improving an existing application, or need someone comfortable across frontend, backend, and delivery, reach out."
           />
 
           <div className="contact-actions">
-            <a href={`mailto:${emailAddress}`} className="cta-link cta-link--solid">
+            <a href={`mailto:${emailAddress}`} className="cta-btn cta-btn--primary">
               {emailAddress}
             </a>
-            <a href={linkedinUrl} target="_blank" rel="noreferrer" className="cta-link">
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="cta-btn cta-btn--ghost"
+            >
               LinkedIn profile
             </a>
           </div>
         </section>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
