@@ -1,203 +1,88 @@
-import { useEffect, useRef, useState, useCallback } from "react";
-import type { FormEvent } from "react";
-
-import { streamChat } from "./chatApi";
-import { ConversationPanel } from "./ConversationPanel";
+import { useEffect, useState } from "react";
 import { PortfolioSections } from "./PortfolioSections";
 import { SiteHeader } from "./SiteHeader";
-import {
-  createMessage,
-  emailAddress,
-  getDisplayPrompt,
-  experienceItems,
-  linkedinUrl,
-  navigationItems,
-  profileNotes,
-  projectItems,
-  serviceItems,
-  type Message,
-} from "./portfolioContent";
+import { profile } from "./portfolioContent";
+
+const tiranaTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Tirane",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function LocalTime() {
+  const [time, setTime] = useState(() => tiranaTime.format());
+  useEffect(() => {
+    const timer = setInterval(() => setTime(tiranaTime.format()), 10000);
+    return () => clearInterval(timer);
+  }, []);
+  return <time className="local-time">{time}</time>;
+}
 
 function App() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [draft, setDraft] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isHeaderSolid, setIsHeaderSolid] = useState(false);
-  const streamRef = useRef<HTMLDivElement>(null);
-  const streamAbortRef = useRef<AbortController | null>(null);
-
-  /* ── Scroll-aware header ── */
-  useEffect(() => {
-    const onScroll = () => {
-      setIsHeaderSolid(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  /* ── Auto-scroll message stream ── */
-  useEffect(() => {
-    const stream = streamRef.current;
-    if (!stream) return;
-    stream.scrollTo({ top: stream.scrollHeight, behavior: "smooth" });
-  }, [messages, isTyping]);
-
-  /* ── Cleanup active stream ── */
-  useEffect(() => {
-    return () => {
-      streamAbortRef.current?.abort();
-    };
-  }, []);
-
-  const handleSubmit = useCallback(
-    async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      const trimmed = draft.trim();
-
-      if (!trimmed || isTyping) return;
-
-      const prompt = getDisplayPrompt(trimmed);
-      const userMessage = createMessage("user", prompt);
-      const assistantMessage = createMessage("assistant", "");
-      const requestMessages = [...messages, userMessage].map(({ role, content }) => ({
-        role,
-        content,
-      }));
-
-      const abortController = new AbortController();
-      streamAbortRef.current?.abort();
-      streamAbortRef.current = abortController;
-
-      let hasAssistantText = false;
-
-      setMessages((current) => [...current, userMessage, assistantMessage]);
-      setDraft("");
-
-      setIsTyping(true);
-
-      try {
-        const donePayload = await streamChat({
-          messages: requestMessages,
-          signal: abortController.signal,
-          onDelta: (text) => {
-            hasAssistantText = true;
-            setMessages((current) =>
-              current.map((message) =>
-                message.id === assistantMessage.id
-                  ? { ...message, content: `${message.content}${text}` }
-                  : message,
-              ),
-            );
-          },
-        });
-
-        if (donePayload?.answer) {
-          hasAssistantText = donePayload.answer.length > 0;
-          setMessages((current) =>
-            current.map((message) =>
-              message.id === assistantMessage.id
-                ? { ...message, content: donePayload.answer ?? message.content }
-                : message,
-            ),
-          );
-        }
-
-        if (!hasAssistantText) {
-          throw new Error("Agent did not return a response.");
-        }
-      } catch (error) {
-        if (abortController.signal.aborted) {
-          return;
-        }
-
-        const errorMessage = getChatErrorMessage(error);
-
-        setMessages((current) =>
-          current.map((message) => {
-            if (message.id !== assistantMessage.id) {
-              return message;
-            }
-
-            if (message.content.trim()) {
-              return {
-                ...message,
-                content: `${message.content}\n\n${errorMessage}`,
-              };
-            }
-
-            return { ...message, content: errorMessage };
-          }),
-        );
-      } finally {
-        if (streamAbortRef.current === abortController) {
-          streamAbortRef.current = null;
-        }
-
-        setIsTyping(false);
-      }
-    },
-    [draft, isTyping, messages],
-  );
-
-  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
-
   return (
     <>
-      <div className="noise-overlay" aria-hidden="true" />
+      <a className="skip-link" href="#experience">Skip to experience</a>
+      <SiteHeader />
 
-      <SiteHeader
-        navigationItems={navigationItems}
-        emailAddress={emailAddress}
-        linkedinUrl={linkedinUrl}
-        isHeaderSolid={isHeaderSolid}
-        isMenuOpen={isMenuOpen}
-        onToggleMenu={() => setIsMenuOpen((c) => !c)}
-        onCloseMenu={closeMenu}
-      />
+      <main id="top">
+        <section className="intro" aria-labelledby="intro-title">
+          <div className="intro__copy page-width">
+            <p className="intro__location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              {profile.location} <LocalTime />
+            </p>
+            <h1 id="intro-title">{profile.name}<span>.</span></h1>
+            <p className="intro__role">{profile.role}</p>
+            <p className="intro__summary">{profile.summary}</p>
+            <p className="intro__print-email">
+              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            </p>
 
-      {/* ── Full-viewport hero — chat only, full width ── */}
-      <section className="hero" id="top">
-        <div className="hero-inner--full">
-          <ConversationPanel
-            messages={messages}
-            draft={draft}
-            isTyping={isTyping}
-            streamRef={streamRef}
-            onDraftChange={(event) => setDraft(event.target.value)}
-            onSubmit={handleSubmit}
-          />
+            <div className="intro__actions">
+              <a className="button button--primary" href={`mailto:${profile.email}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m4 7 8 6 8-6" />
+                </svg>
+                Email me
+              </a>
+              <button className="button button--secondary" type="button" onClick={() => window.print()}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7zM16 11h1" />
+                </svg>
+                Print résumé
+              </button>
+              <a className="linkedin" href={profile.linkedin} aria-label="LinkedIn profile">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2ZM8 19H5V9.5h3ZM6.5 8A1.75 1.75 0 1 1 6.5 4.5 1.75 1.75 0 0 1 6.5 8ZM19 19h-3v-5c0-2.7-3-2.5-3 0v5h-3V9.5h3v1.2c1.5-2.4 6-2.2 6 2.5Z"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <div className="page-width">
+          <PortfolioSections />
         </div>
-      </section>
+      </main>
 
-      {/* ── Portfolio sections scroll below ── */}
-      <PortfolioSections
-        profileNotes={profileNotes}
-        experienceItems={experienceItems}
-        projectItems={projectItems}
-        serviceItems={serviceItems}
-        emailAddress={emailAddress}
-        linkedinUrl={linkedinUrl}
-      />
+      <footer className="site-footer" id="contact">
+        <div className="site-footer__inner page-width">
+          <div>
+            <h2>Get in touch</h2>
+            <p>{profile.location}</p>
+          </div>
+          <div className="site-footer__links">
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            <a href={profile.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </footer>
     </>
   );
 }
 
 export default App;
-
-function getChatErrorMessage(error: unknown) {
-  if (error instanceof Error) {
-    if (error.name === "AbortError") {
-      return "";
-    }
-
-    if (error.message === "Failed to fetch") {
-      return "Agent is offline right now. Please try again in a moment.";
-    }
-
-    return error.message;
-  }
-
-  return "Agent is offline right now. Please try again in a moment.";
-}

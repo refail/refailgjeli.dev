@@ -1,173 +1,91 @@
-import type {
-  ExperienceItem,
-  ProfileNote,
-  ProjectItem,
-  ServiceItem,
-} from "./portfolioContent";
+import { educationItems, experienceItems, projectItems, skillGroups } from "./portfolioContent";
 
-type PortfolioSectionsProps = {
-  profileNotes: ProfileNote[];
-  experienceItems: ExperienceItem[];
-  projectItems: ProjectItem[];
-  serviceItems: ServiceItem[];
-  emailAddress: string;
-  linkedinUrl: string;
-};
-
-/* ── Reusable section heading ── */
-function SectionHeading({
-  kicker,
-  title,
-  description,
-}: {
-  kicker: string;
-  title: string;
-  description?: string;
-}) {
+export function PortfolioSections() {
   return (
-    <div className="section-heading">
-      <p className="section-kicker">{kicker}</p>
-      <h2>{title}</h2>
-      {description ? <p>{description}</p> : null}
-    </div>
-  );
-}
+    <>
+      <div className="resume-grid">
+        <section id="experience" aria-labelledby="experience-title">
+          <h2 className="section-title" id="experience-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 7h18v14H3zM8 7V4h8v3M3 12q9 4 18 0M12 13v3"/>
+            </svg>
+            Experience
+          </h2>
+          <ol className="timeline">
+            {experienceItems.map(({ company, role, period, location, highlights }) => (
+              <li className="timeline__item" key={company}>
+                <div className="timeline__heading">
+                  <h3>{company}</h3>
+                  <p className="timeline__date">{period}</p>
+                </div>
+                <p className="timeline__role">
+                  {role}
+                  {location && <span className="timeline__location"> · {location}</span>}
+                </p>
+                <ul className="timeline__highlights">
+                  {highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-export function PortfolioSections({
-  profileNotes,
-  experienceItems,
-  projectItems,
-  serviceItems,
-  emailAddress,
-  linkedinUrl,
-}: PortfolioSectionsProps) {
-  return (
-    <section className="portfolio-sections">
-      <div className="sections-inner">
-        {/* ── About ── */}
-        <section className="section-card section-card--about" id="about">
-          <SectionHeading
-            kicker="About"
-            title="Grounded in practical product work"
-          />
-
-          <div className="about-grid">
-            <div className="about-copy">
-              <p>
-                I enjoy building software that feels simple from the outside and well
-                thought through on the inside. That has been the consistent thread from
-                my early independent work through agency delivery and senior full-stack
-                roles.
-              </p>
-              <p>
-                Some of my experience is easy to show through roles and selected projects.
-                Some of it is private or confidential, including additional Node.js work,
-                AI integrations, and product features built for teams where the details
-                cannot be published publicly.
-              </p>
-            </div>
-
-            <dl className="profile-notes">
-              {profileNotes.map((item) => (
-                <div key={item.label} className="profile-note">
-                  <dt>{item.label}</dt>
-                  <dd>{item.value}</dd>
+        <aside className="resume-sidebar" aria-label="Skills, education, and languages">
+          <section id="skills" aria-labelledby="skills-title">
+            <h2 className="section-title" id="skills-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+              </svg>
+              Technical skills
+            </h2>
+            <dl className="skill-groups">
+              {skillGroups.map(({ name, tools }) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>
+                    {tools.map((tool) => <span key={tool}>{tool}</span>)}
+                  </dd>
                 </div>
               ))}
             </dl>
-          </div>
-        </section>
+          </section>
 
-        {/* ── Experience ── */}
-        <section className="section-card" id="experience">
-          <SectionHeading
-            kicker="Experience"
-            title="Agency delivery, independent builds, and full-stack execution"
-          />
+          <section aria-labelledby="education-title">
+            <h2 className="sidebar-title" id="education-title">Education</h2>
+            <ul className="education-list">
+              {educationItems.map((degree) => <li key={degree}>{degree}</li>)}
+            </ul>
+            <p>University of Vlora, Albania</p>
+          </section>
 
-          <div className="timeline-grid">
-            {experienceItems.map((item) => (
-              <article
-                key={`${item.company}-${item.role}`}
-                className="timeline-card"
-              >
-                <p className="timeline-period">{item.period}</p>
-                <h3>{item.role}</h3>
-                <p className="timeline-company">{item.company}</p>
-                <p>{item.summary}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Projects ── */}
-        <section className="section-card" id="projects">
-          <SectionHeading
-            kicker="Selected projects"
-            title="Work worth expanding into deeper case studies"
-          />
-
-          <div className="project-grid">
-            {projectItems.map((item) => (
-              <article key={item.name} className="project-card">
-                <div>
-                  <p className="project-label">Portfolio highlight</p>
-                  <h3>{item.name}</h3>
-                </div>
-
-                <p className="project-summary">{item.summary}</p>
-                <p className="project-note">{item.note}</p>
-
-                <ul className="tag-list" aria-label={`${item.name} tags`}>
-                  {item.tags.map((tag) => (
-                    <li key={tag}>{tag}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Services ── */}
-        <section className="section-card" id="services">
-          <SectionHeading
-            kicker="What I do"
-            title="Useful across the product, not only one layer of it"
-          />
-
-          <div className="service-grid">
-            {serviceItems.map((item) => (
-              <article key={item.title} className="service-card">
-                <h3>{item.title}</h3>
-                <p>{item.summary}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Contact ── */}
-        <section className="section-card section-card--contact" id="contact">
-          <SectionHeading
-            kicker="Contact"
-            title="Let's talk about the next build"
-            description="If you're shaping a product, improving an existing application, or need someone comfortable across frontend, backend, and delivery, reach out."
-          />
-
-          <div className="contact-actions">
-            <a href={`mailto:${emailAddress}`} className="cta-btn cta-btn--primary">
-              {emailAddress}
-            </a>
-            <a
-              href={linkedinUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="cta-btn cta-btn--ghost"
-            >
-              LinkedIn profile
-            </a>
-          </div>
-        </section>
+          <section aria-labelledby="languages-title">
+            <h2 className="sidebar-title" id="languages-title">Languages</h2>
+            <p>Albanian (native)</p>
+            <p>English (C1 listening and reading, B2 speaking and writing)</p>
+          </section>
+        </aside>
       </div>
-    </section>
+
+      <section className="projects" id="projects" aria-labelledby="projects-title">
+        <h2 className="section-title" id="projects-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+            <path d="M2 5h8l2 3h10v12H2z"/>
+          </svg>
+          Selected projects
+        </h2>
+        <div className="project-grid">
+          {projectItems.map(({ name, organization, summary, tags }) => (
+            <article className="project" key={name}>
+              <p className="project__organization">{organization}</p>
+              <h3>{name}</h3>
+              <p className="project__summary">{summary}</p>
+              <ul className="tag-list" aria-label="Project details">
+                {tags.map((tag) => <li key={tag}>{tag}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

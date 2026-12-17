@@ -4,11 +4,23 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const theme = localStorage.getItem("portfolio-theme");
+
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {
+        // The system color scheme still works when storage is unavailable.
+      }
+    </script>
     <meta
       name="description"
-      content="Refail Gjeli is a full-stack developer based in Tirana, building clean product experiences across React, Node.js, APIs, and deployment."
+      content="Résumé and selected projects of Refail Gjeli, a senior software engineer in Tirana, Albania, working with Node.js, TypeScript, NestJS, React, and AI agents."
     />
-    <title>Refail Gjeli | Full-Stack Developer</title>
+    <title>Refail Gjeli | Senior Software Engineer</title>
   </head>
   <body>
     <div id="root"></div>
