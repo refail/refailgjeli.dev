@@ -1,73 +1,45 @@
-# React + TypeScript + Vite
+# Refail Gjeli · Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+I’m a senior software engineer based in Tirana, Albania. I build APIs, web applications, and AI agents with Node.js, TypeScript, and React.
 
-Currently, two official plugins are available:
+This repository contains the source for my portfolio and printable résumé. The [selected projects](https://refail-gjeli.com/#projects) cover digital energy contracts, shopping centre websites, wholesale ordering, and email automation.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+[Portfolio](https://refail-gjeli.com) · [LinkedIn](https://www.linkedin.com/in/refail-gjeli-0680a7b4/) · [Email](mailto:gjelirefail@gmail.com)
 
-## React Compiler
+## How it works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The site is a single-page React 19 app built with TypeScript, Vite, and Tailwind CSS. It runs entirely in the browser, with no backend, API keys, or environment variables required.
 
-## Expanding the ESLint configuration
+The website and résumé share the same content. Select **Print résumé** to open the browser’s print dialog and print or save an A4 PDF. The print stylesheet hides navigation and interactive controls and includes my email address.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Run locally
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Use Node.js 22.13 or later in the 22.x series, or Node.js 24, with Yarn Classic (1.x). From the repository root, run
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+yarn install --frozen-lockfile
+yarn dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open [localhost:3000](http://localhost:3000) or the URL Vite prints if that port is busy.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Edit the site
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| File | What to change |
+| --- | --- |
+| [src/portfolioContent.ts](src/portfolioContent.ts) | Profile, contact links, work history, skills, education, and projects |
+| [src/App.tsx](src/App.tsx) | Page layout, introduction, Tirana clock, and contact section |
+| [src/SiteHeader.tsx](src/SiteHeader.tsx) | Mobile navigation and light or dark theme preferences |
+| [src/PortfolioSections.tsx](src/PortfolioSections.tsx) | Experience timeline, skills, education, languages, and project cards |
+| [src/index.css](src/index.css) | Typography, colors, responsive layouts, and print styles |
+| [index.html](index.html) | Page title, description, favicon, and initial theme |
+
+## Check and deploy
+
+```sh
+yarn lint
+yarn build
+yarn preview
 ```
+
+The build runs the TypeScript compiler and bundles the site with Vite. Use the preview URL to check the production build locally. To deploy, publish the contents of `dist/` at the root of a static site.
